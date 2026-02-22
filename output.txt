@@ -1,0 +1,1 @@
+PHP Version: 8.3.29<br>Loaded Configuration File: C:\Users\Ngobras 2\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.ini<br>Extension Dir: C:\Users\Ngobras 2\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\ext<br>Mysqli extension loaded: NO<br>Class mysqli NOT found.<br>
