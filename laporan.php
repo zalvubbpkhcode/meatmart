@@ -1,39 +1,13 @@
 <?php
 include 'config/database.php';
-if (empty($_SESSION['is_admin'])) {
-    header('Location: index.php');
-    exit;
-}
+include 'includes/auth_check.php';
 include 'includes/header.php';
 
-// Default filter
-$filter = isset($_GET['filter']) ? $_GET['filter'] : 'hari';
-$date   = isset($_GET['date']) ? $_GET['date'] : date('Y-m-d');
+include 'includes/db_helpers.php';
+include 'includes/date_filter.php';
 
 // Pastikan kolom harga_modal sudah ada di tabel produk
-$checkHargaModal = $conn->query("SHOW COLUMNS FROM produk LIKE 'harga_modal'");
-if (!$checkHargaModal || $checkHargaModal->num_rows === 0) {
-    $conn->query("ALTER TABLE produk ADD COLUMN harga_modal DOUBLE NOT NULL DEFAULT 0");
-}
-
-$startDate = null;
-$endDate   = null;
-
-if ($filter === 'hari') {
-    $startDate = $date . ' 00:00:00';
-    $endDate   = $date . ' 23:59:59';
-} elseif ($filter === 'minggu') {
-    $timestamp = strtotime($date);
-    $startDate = date('Y-m-d 00:00:00', strtotime('monday this week', $timestamp));
-    $endDate   = date('Y-m-d 23:59:59', strtotime('sunday this week', $timestamp));
-} elseif ($filter === 'bulan') {
-    $startDate = date('Y-m-01 00:00:00', strtotime($date));
-    $endDate   = date('Y-m-t 23:59:59', strtotime($date));
-} elseif ($filter === 'tahun') {
-    $year      = date('Y', strtotime($date));
-    $startDate = $year . '-01-01 00:00:00';
-    $endDate   = $year . '-12-31 23:59:59';
-}
+ensure_column($conn, 'produk', 'harga_modal', 'DOUBLE NOT NULL DEFAULT 0');
 
 $stmt = $conn->prepare("SELECT 
         COUNT(*) AS total_transaksi,
@@ -116,7 +90,7 @@ $details = $detailStmt->get_result();
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <h6 class="text-muted">Total Omzet (Penjualan)</h6>
-                    <h3>Rp <?php echo number_format($summary['total_omzet'] ?? 0, 0, ',', '.'); ?></h3>
+                    <h3>Rp <?php echo format_rupiah($summary['total_omzet'] ?? 0); ?></h3>
                 </div>
             </div>
         </div>
@@ -124,7 +98,7 @@ $details = $detailStmt->get_result();
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <h6 class="text-muted">Sudah Lunas</h6>
-                    <h3>Rp <?php echo number_format($summary['total_lunas'] ?? 0, 0, ',', '.'); ?></h3>
+                    <h3>Rp <?php echo format_rupiah($summary['total_lunas'] ?? 0); ?></h3>
                 </div>
             </div>
         </div>
@@ -132,7 +106,7 @@ $details = $detailStmt->get_result();
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <h6 class="text-muted">Piutang (Hutang)</h6>
-                    <h3>Rp <?php echo number_format($summary['total_hutang'] ?? 0, 0, ',', '.'); ?></h3>
+                    <h3>Rp <?php echo format_rupiah($summary['total_hutang'] ?? 0); ?></h3>
                 </div>
             </div>
         </div>
@@ -143,7 +117,7 @@ $details = $detailStmt->get_result();
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <h6 class="text-muted">Perkiraan Laba Kotor</h6>
-                    <h3>Rp <?php echo number_format($laba_kotor, 0, ',', '.'); ?></h3>
+                    <h3>Rp <?php echo format_rupiah($laba_kotor); ?></h3>
                 </div>
             </div>
         </div>
@@ -172,14 +146,8 @@ $details = $detailStmt->get_result();
                                     <td><?php echo $row['no_invoice']; ?></td>
                                     <td><?php echo $row['nama_pelanggan']; ?></td>
                                     <td><?php echo strtoupper($row['tipe_pembayaran']); ?></td>
-                                    <td>
-                                        <?php if($row['status_lunas'] == 1): ?>
-                                            <span class="badge bg-success">Lunas</span>
-                                        <?php else: ?>
-                                            <span class="badge bg-danger">Hutang</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="fw-bold">Rp <?php echo number_format($row['total_belanja'], 0, ',', '.'); ?></td>
+                                    <td><?php echo status_badge($row['status_lunas']); ?></td>
+                                    <td class="fw-bold">Rp <?php echo format_rupiah($row['total_belanja']); ?></td>
                                 </tr>
                             <?php endwhile; ?>
                         <?php else: ?>

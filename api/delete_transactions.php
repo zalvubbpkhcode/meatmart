@@ -1,25 +1,19 @@
 <?php
 include '../config/database.php';
+include '../includes/db_helpers.php';
 
-header('Content-Type: application/json');
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid method']);
-    exit;
-}
+require_post_method();
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 
 if (!$data || !isset($data['ids']) || !is_array($data['ids']) || count($data['ids']) === 0) {
-    echo json_encode(['status' => 'error', 'message' => 'No IDs']);
-    exit;
+    json_response(['status' => 'error', 'message' => 'No IDs']);
 }
 
 $ids = array_filter(array_map('intval', $data['ids']));
 if (empty($ids)) {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid IDs']);
-    exit;
+    json_response(['status' => 'error', 'message' => 'Invalid IDs']);
 }
 
 $placeholders = implode(',', array_fill(0, count($ids), '?'));
@@ -40,9 +34,9 @@ try {
 
     $conn->commit();
 
-    echo json_encode(['status' => 'success']);
+    json_response(['status' => 'success']);
 } catch (Exception $e) {
     $conn->rollback();
-    echo json_encode(['status' => 'error', 'message' => 'DB error']);
+    json_response(['status' => 'error', 'message' => 'DB error']);
 }
 

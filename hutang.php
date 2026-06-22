@@ -1,9 +1,7 @@
 <?php
 include 'config/database.php';
-if (empty($_SESSION['is_admin'])) {
-    header('Location: index.php');
-    exit;
-}
+include 'includes/auth_check.php';
+include 'includes/db_helpers.php';
 include 'includes/header.php';
 
 $query = "SELECT * FROM transaksi WHERE status_lunas = 0 ORDER BY tanggal DESC";
@@ -67,7 +65,7 @@ if ($produk_result && $produk_result->num_rows > 0) {
                                     <td><span class="badge bg-secondary"><?php echo $row['no_invoice']; ?></span></td>
                                     <td class="fw-bold"><?php echo $row['nama_pelanggan']; ?></td>
                                     <td><?php echo $row['catatan']; ?></td>
-                                    <td class="text-danger fw-bold">Rp <?php echo number_format($row['total_belanja'], 0, ',', '.'); ?></td>
+                                    <td class="text-danger fw-bold">Rp <?php echo format_rupiah($row['total_belanja']); ?></td>
                                     <td>
                                         <a href="invoice.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-primary" target="_blank">
                                             <i class="fas fa-print"></i> Invoice
@@ -126,10 +124,10 @@ if ($produk_result && $produk_result->num_rows > 0) {
     </div>
 </div>
 
+<script src="assets/js/batch_actions.js"></script>
 <script>
 function lunasiHutang(id) {
     if(confirm('Apakah hutang ini sudah lunas?')) {
-        // Simple AJAX to update status
         fetch('api/update_status.php', {
             method: 'POST',
             headers: {
@@ -149,43 +147,17 @@ function lunasiHutang(id) {
 }
 
 function toggleSelectAllHutang(master) {
-    var checks = document.querySelectorAll('.hutang-checkbox');
-    checks.forEach(function(ch) {
-        ch.checked = master.checked;
-    });
+    toggleSelectAll(master, '.hutang-checkbox');
 }
 
 function deleteSelectedHutang() {
-    var checks = document.querySelectorAll('.hutang-checkbox:checked');
-    if (!checks.length) {
-        alert('Silakan pilih minimal satu hutang yang akan dihapus.');
-        return;
-    }
-    if (!confirm('Hapus hutang yang dipilih secara permanen?')) {
-        return;
-    }
-    var ids = [];
-    checks.forEach(function(ch) {
-        ids.push(ch.value);
-    });
-    fetch('api/delete_debts.php', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ ids: ids })
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-        if (data.status === 'success') {
-            location.reload();
-        } else {
-            alert('Gagal menghapus hutang.');
-        }
-    })
-    .catch(function() {
-        alert('Terjadi kesalahan saat menghapus data.');
-    });
+    batchDelete(
+        '.hutang-checkbox:checked',
+        'api/delete_debts.php',
+        'Hapus hutang yang dipilih secara permanen?',
+        'Gagal menghapus hutang.',
+        'Silakan pilih minimal satu hutang yang akan dihapus.'
+    );
 }
 
 var hutangProducts = <?php echo json_encode($produk_data); ?>;

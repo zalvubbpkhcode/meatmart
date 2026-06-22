@@ -1,5 +1,6 @@
 <?php
 include '../config/database.php';
+include '../includes/db_helpers.php';
 
 $xenditHelperPath = __DIR__ . '/xendit_helper.php';
 if (file_exists($xenditHelperPath)) {
@@ -117,7 +118,7 @@ try {
     }
 
     // Pastikan kolom-kolom tambahan ada di tabel transaksi
-    $transaksiColumns = [
+    ensure_columns($conn, 'transaksi', [
         'alamat'        => "TEXT NULL",
         'bukti_transfer'=> "VARCHAR(255) NULL",
         'latitude'      => "VARCHAR(50) NULL",
@@ -125,14 +126,7 @@ try {
         'xendit_id'     => "VARCHAR(100) NULL",
         'payment_url'   => "TEXT NULL",
         'is_seen_admin' => "TINYINT(1) NOT NULL DEFAULT 0"
-    ];
-
-    foreach ($transaksiColumns as $col => $def) {
-        $checkCol = $conn->query("SHOW COLUMNS FROM transaksi LIKE '{$col}'");
-        if (!$checkCol || $checkCol->num_rows === 0) {
-            $conn->query("ALTER TABLE transaksi ADD COLUMN {$col} {$def}");
-        }
-    }
+    ]);
 
     $query = "INSERT INTO transaksi (no_invoice, total_belanja, bayar, kembalian, tipe_pembayaran, nama_pelanggan, catatan, status_lunas, alamat, bukti_transfer, latitude, longitude, xendit_id, payment_url, is_seen_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)";
     $stmt = $conn->prepare($query);

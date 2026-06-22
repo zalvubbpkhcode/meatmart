@@ -1,15 +1,10 @@
 <?php
 include 'config/database.php';
-if (empty($_SESSION['is_admin'])) {
-    header('Location: index.php');
-    exit;
-}
+include 'includes/auth_check.php';
+include 'includes/db_helpers.php';
 
 // Pastikan kolom is_seen_admin ada
-$checkSeen = $conn->query("SHOW COLUMNS FROM transaksi LIKE 'is_seen_admin'");
-if (!$checkSeen || $checkSeen->num_rows === 0) {
-    $conn->query("ALTER TABLE transaksi ADD COLUMN is_seen_admin TINYINT(1) NOT NULL DEFAULT 0");
-}
+ensure_column($conn, 'transaksi', 'is_seen_admin', 'TINYINT(1) NOT NULL DEFAULT 0');
 
 // Tandai semua order sebagai sudah dilihat ketika admin buka halaman riwayat
 $conn->query("UPDATE transaksi SET is_seen_admin = 1 WHERE is_seen_admin = 0");
@@ -56,14 +51,8 @@ $result = $conn->query($query);
                                     <td><?php echo date('d M Y H:i', strtotime($row['tanggal'])); ?></td>
                                     <td><?php echo $row['no_invoice']; ?></td>
                                     <td><?php echo $row['nama_pelanggan']; ?></td>
-                                    <td>
-                                        <?php if($row['status_lunas'] == 1): ?>
-                                            <span class="badge bg-success">Lunas</span>
-                                        <?php else: ?>
-                                            <span class="badge bg-danger">Hutang</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="fw-bold">Rp <?php echo number_format($row['total_belanja'], 0, ',', '.'); ?></td>
+                                    <td><?php echo status_badge($row['status_lunas']); ?></td>
+                                    <td class="fw-bold">Rp <?php echo format_rupiah($row['total_belanja']); ?></td>
                                     <td>
                                         <a href="invoice.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-primary" target="_blank">
                                             <i class="fas fa-eye"></i> Detail / Print
@@ -86,45 +75,20 @@ $result = $conn->query($query);
     </div>
 </div>
 
+<script src="assets/js/batch_actions.js"></script>
 <script>
 function toggleSelectAllTransaksi(master) {
-    var checks = document.querySelectorAll('.transaksi-checkbox');
-    checks.forEach(function(ch) {
-        ch.checked = master.checked;
-    });
+    toggleSelectAll(master, '.transaksi-checkbox');
 }
 
 function deleteSelectedTransaksi() {
-    var checks = document.querySelectorAll('.transaksi-checkbox:checked');
-    if (!checks.length) {
-        alert('Silakan pilih minimal satu transaksi yang akan dihapus.');
-        return;
-    }
-    if (!confirm('Hapus transaksi yang dipilih secara permanen?')) {
-        return;
-    }
-    var ids = [];
-    checks.forEach(function(ch) {
-        ids.push(ch.value);
-    });
-    fetch('api/delete_transactions.php', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ ids: ids })
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-        if (data.status === 'success') {
-            location.reload();
-        } else {
-            alert('Gagal menghapus transaksi.');
-        }
-    })
-    .catch(function() {
-        alert('Terjadi kesalahan saat menghapus data.');
-    });
+    batchDelete(
+        '.transaksi-checkbox:checked',
+        'api/delete_transactions.php',
+        'Hapus transaksi yang dipilih secara permanen?',
+        'Gagal menghapus transaksi.',
+        'Silakan pilih minimal satu transaksi yang akan dihapus.'
+    );
 }
 </script>
 

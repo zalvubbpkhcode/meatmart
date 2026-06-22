@@ -1,19 +1,14 @@
 <?php
 include '../config/database.php';
+include '../includes/db_helpers.php';
+include '../includes/image_upload.php';
 
-$columnDefs = [
+ensure_columns($conn, 'produk', [
     'harga_modal' => "DOUBLE NOT NULL DEFAULT 0",
     'diskon_persen' => "INT NOT NULL DEFAULT 0",
     'deskripsi_diskon' => "VARCHAR(255) NULL",
     'harga_diskon' => "DOUBLE NULL"
-];
-
-foreach ($columnDefs as $col => $def) {
-    $check = $conn->query("SHOW COLUMNS FROM produk LIKE '{$col}'");
-    if (!$check || $check->num_rows === 0) {
-        $conn->query("ALTER TABLE produk ADD COLUMN {$col} {$def}");
-    }
-}
+]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama = $_POST['nama_produk'];
@@ -22,26 +17,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $harga = isset($_POST['harga']) ? floatval($_POST['harga']) : 0;
     $stok = $_POST['stok'];
     $deskripsi = $_POST['deskripsi'];
-    $harga_diskon = isset($_POST['harga_diskon']) ? floatval($_POST['harga_diskon']) : 0;
-    $diskon = 0;
-    if ($harga_diskon > 0 && $harga_diskon < $harga) {
-        $diskon = round((($harga - $harga_diskon) / $harga) * 100);
-    } else {
-        $harga_diskon = null;
-    }
+    $harga_diskon_input = isset($_POST['harga_diskon']) ? floatval($_POST['harga_diskon']) : 0;
+    $discount = calculate_discount($harga, $harga_diskon_input);
+    $diskon = $discount['diskon_persen'];
+    $harga_diskon = $discount['harga_diskon'];
     $ket_diskon = isset($_POST['deskripsi_diskon']) ? $_POST['deskripsi_diskon'] : '';
-    $gambar = '';
 
-    // Upload Gambar
-    if (isset($_FILES['gambar']) && $_FILES['gambar']['error'] == 0) {
-        $target_dir = "../assets/img/";
-        $filename = time() . "_" . basename($_FILES["gambar"]["name"]);
-        $target_file = $target_dir . $filename;
-        
-        if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-            $gambar = $filename;
-        }
-    }
+    $gambar = handle_image_upload('gambar', '../assets/img/') ?? '';
 
     $stmt = $conn->prepare("INSERT INTO produk (nama_produk, kategori_id, harga_modal, harga, stok, gambar, deskripsi, diskon_persen, deskripsi_diskon, harga_diskon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->bind_param(
@@ -64,4 +46,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo "Error: " . $conn->error;
     }
 }
-?>
+

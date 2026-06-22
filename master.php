@@ -1,9 +1,7 @@
 <?php
 include 'config/database.php';
-if (empty($_SESSION['is_admin'])) {
-    header('Location: index.php');
-    exit;
-}
+include 'includes/auth_check.php';
+include 'includes/db_helpers.php';
 include 'includes/header.php';
 
 // Fetch Data
@@ -46,7 +44,7 @@ $categories = $conn->query("SELECT * FROM kategori ORDER BY id DESC");
                             <tr>
                                 <td><?php echo $p['nama_produk']; ?></td>
                                 <td><?php echo $p['nama_kategori']; ?></td>
-                                <td>Rp <?php echo number_format($p['harga'],0,',','.'); ?></td>
+                                <td>Rp <?php echo format_rupiah($p['harga']); ?></td>
                                 <td><?php echo $p['stok']; ?></td>
                                 <td>
                                     <button class="btn btn-sm btn-warning" onclick='editProduct(<?php echo json_encode($p); ?>)'><i class="fas fa-edit"></i></button>
