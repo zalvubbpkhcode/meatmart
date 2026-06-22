@@ -23,15 +23,40 @@ if (empty($ids)) {
     exit;
 }
 
-$idList = implode(',', $ids);
+$placeholders = implode(',', array_fill(0, count($ids), '?'));
+$types = str_repeat('i', count($ids));
 
-// Hanya hapus transaksi yang masih hutang (status_lunas = 0)
-$sql = "DELETE FROM transaksi WHERE status_lunas = 0 AND id IN ($idList)";
+try {
+    $conn->begin_transaction();
 
-if ($conn->query($sql) === true) {
-    echo json_encode(['status' => 'success']);
-} else {
-    echo json_encode(['status' => 'error', 'message' => $conn->error]);
+    // Delete related detail records first
+    $sqlDetail = "DELETE FROM transaksi_detail WHERE transaksi_id IN (SELECT id FROM transaksi WHERE status_lunas = 0 AND id IN ($placeholders))";
+    $stmtDetail = $conn->prepare($sqlDetail);
+    if (!$stmtDetail) {
+        throw new Exception('Gagal menyiapkan query hapus detail: ' . $conn->error);
+    }
+    $stmtDetail->bind_param($types, ...$ids);
+    if (!$stmtDetail->execute()) {
+        throw new Exception('Gagal menghapus detail hutang: ' . $stmtDetail->error);
+    }
+
+    // Delete debt transactions
+    $sql = "DELETE FROM transaksi WHERE status_lunas = 0 AND id IN ($placeholders)";
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        throw new Exception('Gagal menyiapkan query hapus hutang: ' . $conn->error);
+    }
+    $stmt->bind_param($types, ...$ids);
+    if (!$stmt->execute()) {
+        throw new Exception('Gagal menghapus hutang: ' . $stmt->error);
+    }
+
+    $conn->commit();
+    echo json_encode(['status' => 'success', 'deleted' => $stmt->affected_rows]);
+} catch (Exception $e) {
+    $conn->rollback();
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
 
 ?>

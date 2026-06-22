@@ -23,13 +23,29 @@ if ($filter === 'hari') {
     $endDate   = $year . '-12-31 23:59:59';
 }
 
+if ($startDate === null || $endDate === null) {
+    http_response_code(400);
+    die("Filter tanggal tidak valid");
+}
+
 $stmt = $conn->prepare("SELECT tanggal, no_invoice, nama_pelanggan, tipe_pembayaran, status_lunas, total_belanja 
     FROM transaksi 
     WHERE tanggal BETWEEN ? AND ?
     ORDER BY tanggal ASC");
+if (!$stmt) {
+    http_response_code(500);
+    die("Gagal menyiapkan query: " . $conn->error);
+}
 $stmt->bind_param("ss", $startDate, $endDate);
-$stmt->execute();
+if (!$stmt->execute()) {
+    http_response_code(500);
+    die("Gagal mengeksekusi query: " . $stmt->error);
+}
 $result = $stmt->get_result();
+if (!$result) {
+    http_response_code(500);
+    die("Gagal mengambil hasil query");
+}
 
 $filename = 'laporan_keuangan_' . $filter . '_' . str_replace('-', '', $date) . '.xls';
 

@@ -82,14 +82,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $transaksi_id = $conn->insert_id;
 
         $stmt_detail = $conn->prepare("INSERT INTO transaksi_detail (transaksi_id, produk_id, qty, harga_satuan, subtotal) VALUES (?, ?, ?, ?, ?)");
+        if (!$stmt_detail) {
+            throw new Exception('Gagal menyiapkan query detail: ' . $conn->error);
+        }
         $stmt_update = $conn->prepare("UPDATE produk SET stok = stok - ? WHERE id = ?");
+        if (!$stmt_update) {
+            throw new Exception('Gagal menyiapkan query update stok: ' . $conn->error);
+        }
 
         foreach ($items as $it) {
             $stmt_detail->bind_param("iiidd", $transaksi_id, $it['produk_id'], $it['qty'], $it['harga_satuan'], $it['subtotal']);
-            $stmt_detail->execute();
+            if (!$stmt_detail->execute()) {
+                throw new Exception('Gagal menyimpan detail hutang: ' . $stmt_detail->error);
+            }
 
             $stmt_update->bind_param("ii", $it['qty'], $it['produk_id']);
-            $stmt_update->execute();
+            if (!$stmt_update->execute()) {
+                throw new Exception('Gagal mengupdate stok: ' . $stmt_update->error);
+            }
         }
 
         $conn->commit();

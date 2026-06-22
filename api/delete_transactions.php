@@ -29,20 +29,31 @@ try {
 
     $sqlDetail = "DELETE FROM transaksi_detail WHERE transaksi_id IN ($placeholders)";
     $stmtDetail = $conn->prepare($sqlDetail);
+    if (!$stmtDetail) {
+        throw new Exception('Gagal menyiapkan query hapus detail: ' . $conn->error);
+    }
     $types = str_repeat('i', count($ids));
     $stmtDetail->bind_param($types, ...$ids);
-    $stmtDetail->execute();
+    if (!$stmtDetail->execute()) {
+        throw new Exception('Gagal menghapus detail transaksi: ' . $stmtDetail->error);
+    }
 
     $sqlTrans = "DELETE FROM transaksi WHERE id IN ($placeholders)";
     $stmtTrans = $conn->prepare($sqlTrans);
+    if (!$stmtTrans) {
+        throw new Exception('Gagal menyiapkan query hapus transaksi: ' . $conn->error);
+    }
     $stmtTrans->bind_param($types, ...$ids);
-    $stmtTrans->execute();
+    if (!$stmtTrans->execute()) {
+        throw new Exception('Gagal menghapus transaksi: ' . $stmtTrans->error);
+    }
 
     $conn->commit();
 
-    echo json_encode(['status' => 'success']);
+    echo json_encode(['status' => 'success', 'deleted' => $stmtTrans->affected_rows]);
 } catch (Exception $e) {
     $conn->rollback();
-    echo json_encode(['status' => 'error', 'message' => 'DB error']);
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
 
