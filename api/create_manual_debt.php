@@ -1,6 +1,11 @@
 <?php
 include '../config/database.php';
 
+if (empty($_SESSION['is_admin'])) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama_pelanggan = trim($_POST['nama_pelanggan']);
     $produk_ids     = isset($_POST['produk_id']) && is_array($_POST['produk_id']) ? $_POST['produk_id'] : [];

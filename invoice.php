@@ -1,6 +1,11 @@
 <?php
 include 'config/database.php';
 
+if (empty($_SESSION['is_admin'])) {
+    header('Location: index.php');
+    exit;
+}
+
 if (!isset($_GET['id'])) {
     die("ID Transaksi tidak ditemukan");
 }
@@ -60,7 +65,7 @@ $details = $stmt_detail->get_result();
             <p>
                 No: <strong><?php echo $transaksi['no_invoice']; ?></strong><br>
                 Tanggal: <?php echo date('d/m/Y H:i', strtotime($transaksi['tanggal'])); ?><br>
-                Pelanggan: <?php echo $transaksi['nama_pelanggan']; ?>
+                Pelanggan: <?php echo htmlspecialchars($transaksi['nama_pelanggan']); ?>
             </p>
         </div>
     </div>
@@ -77,7 +82,7 @@ $details = $stmt_detail->get_result();
         <tbody>
             <?php while($item = $details->fetch_assoc()): ?>
             <tr>
-                <td><?php echo $item['nama_produk']; ?></td>
+                <td><?php echo htmlspecialchars($item['nama_produk']); ?></td>
                 <td class="text-end">Rp <?php echo number_format($item['harga_satuan'], 0, ',', '.'); ?></td>
                 <td class="text-center"><?php echo $item['qty']; ?></td>
                 <td class="text-end">Rp <?php echo number_format($item['subtotal'], 0, ',', '.'); ?></td>
@@ -107,7 +112,7 @@ $details = $stmt_detail->get_result();
             <p><strong>Metode Pembayaran:</strong> <?php echo strtoupper($transaksi['tipe_pembayaran']); ?></p>
             <p><strong>Status:</strong> <?php echo ($transaksi['status_lunas'] == 1) ? '<span class="text-success">LUNAS</span>' : '<span class="text-danger">BELUM LUNAS</span>'; ?></p>
             <?php if($transaksi['catatan']): ?>
-                <p><strong>Catatan:</strong> <?php echo $transaksi['catatan']; ?></p>
+                <p><strong>Catatan:</strong> <?php echo htmlspecialchars($transaksi['catatan']); ?></p>
             <?php endif; ?>
         </div>
         <div class="col-6 text-end mt-5">

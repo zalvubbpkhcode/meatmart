@@ -54,8 +54,8 @@ $result = $conn->query($query);
                                         <input type="checkbox" class="transaksi-checkbox" value="<?php echo $row['id']; ?>">
                                     </td>
                                     <td><?php echo date('d M Y H:i', strtotime($row['tanggal'])); ?></td>
-                                    <td><?php echo $row['no_invoice']; ?></td>
-                                    <td><?php echo $row['nama_pelanggan']; ?></td>
+                                    <td><?php echo htmlspecialchars($row['no_invoice']); ?></td>
+                                    <td><?php echo htmlspecialchars($row['nama_pelanggan']); ?></td>
                                     <td>
                                         <?php if($row['status_lunas'] == 1): ?>
                                             <span class="badge bg-success">Lunas</span>

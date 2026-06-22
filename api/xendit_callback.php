@@ -22,11 +22,12 @@ if (isset($data['id']) && strpos($data['id'], 'xnd_sim_') === 0) {
     exit;
 }
 // ----------------
-// $xendit_callback_token = 'YOUR_CALLBACK_TOKEN';
-// if ($_SERVER['HTTP_X_CALLBACK_TOKEN'] !== $xendit_callback_token) {
-//     http_response_code(403);
-//     exit();
-// }
+$xendit_callback_token = getenv('XENDIT_CALLBACK_TOKEN');
+if ($xendit_callback_token && (!isset($_SERVER['HTTP_X_CALLBACK_TOKEN']) || !hash_equals($xendit_callback_token, $_SERVER['HTTP_X_CALLBACK_TOKEN']))) {
+    http_response_code(403);
+    echo json_encode(['status' => 'error', 'message' => 'Invalid callback token']);
+    exit();
+}
 
 // 3. Process Status
 if (isset($data['status']) && $data['status'] === 'PAID') {

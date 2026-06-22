@@ -44,8 +44,8 @@ $categories = $conn->query("SELECT * FROM kategori ORDER BY id DESC");
                         <tbody>
                             <?php while($p = $products->fetch_assoc()): ?>
                             <tr>
-                                <td><?php echo $p['nama_produk']; ?></td>
-                                <td><?php echo $p['nama_kategori']; ?></td>
+                                <td><?php echo htmlspecialchars($p['nama_produk']); ?></td>
+                                <td><?php echo htmlspecialchars($p['nama_kategori']); ?></td>
                                 <td>Rp <?php echo number_format($p['harga'],0,',','.'); ?></td>
                                 <td><?php echo $p['stok']; ?></td>
                                 <td>
@@ -70,7 +70,7 @@ $categories = $conn->query("SELECT * FROM kategori ORDER BY id DESC");
                     <ul class="list-group">
                         <?php while($c = $categories->fetch_assoc()): ?>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <?php echo $c['nama_kategori']; ?>
+                            <?php echo htmlspecialchars($c['nama_kategori']); ?>
                             <a href="api/delete_category.php?id=<?php echo $c['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Hapus?')"><i class="fas fa-trash"></i></a>
                         </li>
                         <?php endwhile; ?>

@@ -18,9 +18,9 @@
     <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Xendit_Logo.png/800px-Xendit_Logo.png" alt="Xendit" style="height: 40px; margin-bottom: 20px;">
     
     <h5>Tagihan MeatMart</h5>
-    <p class="text-muted mb-0">Invoice ID: <span id="invoiceId"><?php echo $_GET['id'] ?? '-'; ?></span></p>
+    <p class="text-muted mb-0">Invoice ID: <span id="invoiceId"><?php echo htmlspecialchars($_GET['id'] ?? '-', ENT_QUOTES, 'UTF-8'); ?></span></p>
     
-    <div class="amount">Rp <?php echo number_format($_GET['amount'] ?? 0, 0, ',', '.'); ?></div>
+    <div class="amount">Rp <?php echo number_format((int)($_GET['amount'] ?? 0), 0, ',', '.'); ?></div>
     
     <div class="d-grid gap-2 mt-4">
         <button id="btnPay" class="btn btn-primary btn-lg" onclick="simulateSuccess()">
@@ -64,7 +64,7 @@
                 body: JSON.stringify({
                     status: 'PAID',
                     external_id: invoiceId,
-                    amount: <?php echo $_GET['amount'] ?? 0; ?>,
+                    amount: <?php echo (int)($_GET['amount'] ?? 0); ?>,
                     id: 'xnd_sim_' + Date.now()
                 })
             })

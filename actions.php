@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $limit = min($fileCount, $maxFiles);
             
             if (!is_dir('uploads')) {
-                mkdir('uploads', 0777, true);
+                mkdir('uploads', 0755, true);
             }
 
             for ($i = 0; $i < $limit; $i++) {

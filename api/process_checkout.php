@@ -1,6 +1,13 @@
 <?php
 include '../config/database.php';
 
+if (empty($_SESSION['is_admin'])) {
+    header('Content-Type: application/json');
+    http_response_code(403);
+    echo json_encode(['status' => 'error', 'message' => 'Forbidden']);
+    exit;
+}
+
 $xenditHelperPath = __DIR__ . '/xendit_helper.php';
 if (file_exists($xenditHelperPath)) {
     include $xenditHelperPath;
@@ -74,9 +81,18 @@ try {
         // Handle Upload Bukti Transfer
         if (isset($_FILES['bukti_transfer']) && $_FILES['bukti_transfer']['error'] === UPLOAD_ERR_OK) {
             $uploadDir = '../assets/bukti_transfer/';
-            if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
+            if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
             
-            $ext = pathinfo($_FILES['bukti_transfer']['name'], PATHINFO_EXTENSION);
+            $ext = strtolower(pathinfo($_FILES['bukti_transfer']['name'], PATHINFO_EXTENSION));
+            $allowed_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
+            
+            if (!in_array($ext, $allowed_ext)) {
+                throw new Exception("Tipe file tidak diizinkan");
+            }
+            if ($_FILES['bukti_transfer']['size'] > 5 * 1024 * 1024) {
+                throw new Exception("Ukuran file terlalu besar (maks 5MB)");
+            }
+            
             $filename = 'transfer_' . time() . '_' . rand(100,999) . '.' . $ext;
             
             if (move_uploaded_file($_FILES['bukti_transfer']['tmp_name'], $uploadDir . $filename)) {

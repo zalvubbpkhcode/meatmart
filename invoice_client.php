@@ -1,6 +1,11 @@
 <?php
 include 'config/database.php';
 
+if (empty($_SESSION['is_admin'])) {
+    header('Location: index.php');
+    exit;
+}
+
 if (!isset($_GET['customer'])) {
     die("Pelanggan tidak ditemukan");
 }

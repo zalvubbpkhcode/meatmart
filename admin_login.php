@@ -7,7 +7,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = isset($_POST['username']) ? trim($_POST['username']) : '';
     $password = isset($_POST['password']) ? $_POST['password'] : '';
 
-    if ($username === 'dagingberkah' && $password === 'Annisa88') {
+    $admin_user = getenv('ADMIN_USER') ?: 'admin';
+    $admin_pass = getenv('ADMIN_PASSWORD') ?: 'changeme';
+
+    if ($username === $admin_user && hash_equals($admin_pass, $password)) {
         $_SESSION['is_admin'] = true;
         header('Location: index.php');
         exit;
