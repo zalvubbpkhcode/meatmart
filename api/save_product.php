@@ -35,15 +35,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Upload Gambar
     if (isset($_FILES['gambar']) && $_FILES['gambar']['error'] == 0) {
         $target_dir = "../assets/img/";
+        if (!is_dir($target_dir)) {
+            mkdir($target_dir, 0777, true);
+        }
         $filename = time() . "_" . basename($_FILES["gambar"]["name"]);
         $target_file = $target_dir . $filename;
         
         if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
             $gambar = $filename;
+        } else {
+            header("Location: ../master.php?status=error&message=" . urlencode("Gagal mengupload gambar produk"));
+            exit;
         }
+    } elseif (isset($_FILES['gambar']) && $_FILES['gambar']['error'] !== UPLOAD_ERR_NO_FILE) {
+        header("Location: ../master.php?status=error&message=" . urlencode("Error upload gambar: code " . $_FILES['gambar']['error']));
+        exit;
     }
 
     $stmt = $conn->prepare("INSERT INTO produk (nama_produk, kategori_id, harga_modal, harga, stok, gambar, deskripsi, diskon_persen, deskripsi_diskon, harga_diskon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    if (!$stmt) {
+        header("Location: ../master.php?status=error&message=" . urlencode("Gagal menyiapkan query: " . $conn->error));
+        exit;
+    }
     $stmt->bind_param(
         "siddissisd",
         $nama,          // s
@@ -61,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($stmt->execute()) {
         header("Location: ../master.php?status=success");
     } else {
-        echo "Error: " . $conn->error;
+        header("Location: ../master.php?status=error&message=" . urlencode("Gagal menyimpan produk: " . $stmt->error));
     }
 }
 ?>

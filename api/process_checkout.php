@@ -22,7 +22,16 @@ set_error_handler(function($severity, $message, $file, $line) {
 
 header('Content-Type: application/json');
 
+if (!isset($_POST['cart']) || !isset($_POST['payment_type'])) {
+    echo json_encode(['status' => 'error', 'message' => 'Data cart dan payment_type diperlukan']);
+    exit;
+}
+
 $cart = json_decode($_POST['cart'], true);
+if ($cart === null && json_last_error() !== JSON_ERROR_NONE) {
+    echo json_encode(['status' => 'error', 'message' => 'Format cart tidak valid: ' . json_last_error_msg()]);
+    exit;
+}
 $payment_type = $_POST['payment_type'];
 $cash_amount = isset($_POST['cash_amount']) ? floatval($_POST['cash_amount']) : 0;
 $customer_name = isset($_POST['customer_name']) ? trim($_POST['customer_name']) : 'Umum';
@@ -136,6 +145,9 @@ try {
 
     $query = "INSERT INTO transaksi (no_invoice, total_belanja, bayar, kembalian, tipe_pembayaran, nama_pelanggan, catatan, status_lunas, alamat, bukti_transfer, latitude, longitude, xendit_id, payment_url, is_seen_admin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)";
     $stmt = $conn->prepare($query);
+    if (!$stmt) {
+        throw new Exception("Gagal menyiapkan query transaksi: " . $conn->error);
+    }
     $stmt->bind_param("sdddsssisssdss", $no_invoice, $total_belanja, $bayar, $kembalian, $payment_type, $customer_name, $note, $status_lunas, $alamat, $bukti_transfer, $latitude, $longitude, $xendit_id, $payment_url);
     
     if (!$stmt->execute()) {
@@ -146,15 +158,25 @@ try {
 
     // 3. Masukkan Detail & Kurangi Stok
     $stmt_detail = $conn->prepare("INSERT INTO transaksi_detail (transaksi_id, produk_id, qty, harga_satuan, subtotal) VALUES (?, ?, ?, ?, ?)");
+    if (!$stmt_detail) {
+        throw new Exception("Gagal menyiapkan query detail: " . $conn->error);
+    }
     $stmt_update_stok = $conn->prepare("UPDATE produk SET stok = stok - ? WHERE id = ?");
+    if (!$stmt_update_stok) {
+        throw new Exception("Gagal menyiapkan query update stok: " . $conn->error);
+    }
 
     foreach ($cart as $item) {
         $subtotal = $item['price'] * $item['qty'];
         $stmt_detail->bind_param("iiidd", $transaksi_id, $item['id'], $item['qty'], $item['price'], $subtotal);
-        $stmt_detail->execute();
+        if (!$stmt_detail->execute()) {
+            throw new Exception("Gagal menyimpan detail transaksi untuk produk ID " . $item['id'] . ": " . $stmt_detail->error);
+        }
 
         $stmt_update_stok->bind_param("ii", $item['qty'], $item['id']);
-        $stmt_update_stok->execute();
+        if (!$stmt_update_stok->execute()) {
+            throw new Exception("Gagal mengupdate stok untuk produk ID " . $item['id'] . ": " . $stmt_update_stok->error);
+        }
     }
 
     $conn->commit();

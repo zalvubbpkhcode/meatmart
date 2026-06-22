@@ -38,11 +38,23 @@ function createXenditInvoice($external_id, $amount, $payer_email = 'customer@mea
     $result = curl_exec($ch);
     
     if (curl_errno($ch)) {
-        return ['status' => 'error', 'message' => curl_error($ch)];
+        $error = curl_error($ch);
+        curl_close($ch);
+        return ['status' => 'error', 'message' => 'Curl error: ' . $error];
     }
     
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
     
-    return json_decode($result, true);
+    $decoded = json_decode($result, true);
+    if ($decoded === null) {
+        return ['status' => 'error', 'message' => 'Invalid JSON response from Xendit API (HTTP ' . $httpCode . ')'];
+    }
+    
+    if ($httpCode >= 400) {
+        return ['status' => 'error', 'message' => $decoded['message'] ?? 'Xendit API error (HTTP ' . $httpCode . ')'];
+    }
+    
+    return $decoded;
 }
 ?>

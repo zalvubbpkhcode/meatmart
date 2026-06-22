@@ -58,7 +58,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         // Add to beginning of array
         array_unshift($items, $newItem);
-        file_put_contents($dataFile, json_encode($items, JSON_PRETTY_PRINT));
+        $written = file_put_contents($dataFile, json_encode($items, JSON_PRETTY_PRINT));
+        if ($written === false) {
+            $_SESSION['error'] = 'Gagal menyimpan data item. Periksa permission file.';
+        }
         
     } elseif ($action === 'delete') {
         $idToDelete = $_POST['id'] ?? '';
@@ -67,7 +70,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         });
         // Re-index array
         $items = array_values($items);
-        file_put_contents($dataFile, json_encode($items, JSON_PRETTY_PRINT));
+        $written = file_put_contents($dataFile, json_encode($items, JSON_PRETTY_PRINT));
+        if ($written === false) {
+            $_SESSION['error'] = 'Gagal menyimpan perubahan data. Periksa permission file.';
+        }
     }
 }
 
