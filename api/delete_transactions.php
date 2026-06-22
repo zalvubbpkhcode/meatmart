@@ -3,6 +3,12 @@ include '../config/database.php';
 
 header('Content-Type: application/json');
 
+if (empty($_SESSION['is_admin'])) {
+    http_response_code(403);
+    echo json_encode(['status' => 'error', 'message' => 'Forbidden']);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['status' => 'error', 'message' => 'Invalid method']);
     exit;

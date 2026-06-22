@@ -1,6 +1,11 @@
 <?php
 include '../config/database.php';
 
+if (empty($_SESSION['is_admin'])) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 $columnDefs = [
     'harga_modal' => "DOUBLE NOT NULL DEFAULT 0",
     'diskon_persen' => "INT NOT NULL DEFAULT 0",
@@ -36,9 +41,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_FILES['gambar']) && $_FILES['gambar']['error'] == 0) {
         $target_dir = "../assets/img/";
         $filename = time() . "_" . basename($_FILES["gambar"]["name"]);
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        $allowed_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
         $target_file = $target_dir . $filename;
         
-        if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
+        if (in_array($ext, $allowed_ext) && $_FILES['gambar']['size'] <= 5 * 1024 * 1024 && move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
             $gambar = $filename;
             $stmt = $conn->prepare("UPDATE produk SET nama_produk=?, kategori_id=?, harga_modal=?, harga=?, stok=?, gambar=?, deskripsi=?, diskon_persen=?, deskripsi_diskon=?, harga_diskon=? WHERE id=?");
             $stmt->bind_param(

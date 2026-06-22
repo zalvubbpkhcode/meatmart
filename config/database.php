@@ -7,7 +7,8 @@ $database = 'meatmart';
 $conn = new mysqli($host, $username, $password, $database);
 
 if ($conn->connect_error) {
-    die("Koneksi gagal: " . $conn->connect_error);
+    error_log("Database connection failed: " . $conn->connect_error);
+    die("Koneksi database gagal. Silakan hubungi administrator.");
 }
 
 // Set timezone

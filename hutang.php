@@ -65,8 +65,8 @@ if ($produk_result && $produk_result->num_rows > 0) {
                                     </td>
                                     <td><?php echo date('d M Y H:i', strtotime($row['tanggal'])); ?></td>
                                     <td><span class="badge bg-secondary"><?php echo $row['no_invoice']; ?></span></td>
-                                    <td class="fw-bold"><?php echo $row['nama_pelanggan']; ?></td>
-                                    <td><?php echo $row['catatan']; ?></td>
+                                    <td class="fw-bold"><?php echo htmlspecialchars($row['nama_pelanggan']); ?></td>
+                                    <td><?php echo htmlspecialchars($row['catatan']); ?></td>
                                     <td class="text-danger fw-bold">Rp <?php echo number_format($row['total_belanja'], 0, ',', '.'); ?></td>
                                     <td>
                                         <a href="invoice.php?id=<?php echo $row['id']; ?>" class="btn btn-sm btn-outline-primary" target="_blank">

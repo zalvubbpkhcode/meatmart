@@ -169,8 +169,8 @@ $details = $detailStmt->get_result();
                             <?php while($row = $details->fetch_assoc()): ?>
                                 <tr>
                                     <td><?php echo date('d M Y H:i', strtotime($row['tanggal'])); ?></td>
-                                    <td><?php echo $row['no_invoice']; ?></td>
-                                    <td><?php echo $row['nama_pelanggan']; ?></td>
+                                    <td><?php echo htmlspecialchars($row['no_invoice']); ?></td>
+                                    <td><?php echo htmlspecialchars($row['nama_pelanggan']); ?></td>
                                     <td><?php echo strtoupper($row['tipe_pembayaran']); ?></td>
                                     <td>
                                         <?php if($row['status_lunas'] == 1): ?>

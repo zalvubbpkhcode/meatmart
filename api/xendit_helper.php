@@ -2,13 +2,11 @@
 // Xendit API Helper
 
 function createXenditInvoice($external_id, $amount, $payer_email = 'customer@meatmart.com', $description = 'MeatMart Payment') {
-    // API KEY PLACEHOLDER - Replace with your own Secret Key
-    // Example: xnd_development_...
-    $api_key = 'xnd_development_...'; 
+    $api_key = getenv('XENDIT_SECRET_KEY') ?: '';
 
     // --- MODE SIMULASI (LOCALHOST) ---
-    // Jika API Key masih default, gunakan halaman simulasi lokal
-    if ($api_key === 'xnd_development_...') {
+    // Jika API Key belum dikonfigurasi, gunakan halaman simulasi lokal
+    if (empty($api_key)) {
         return [
             'id' => 'xnd_sim_' . time(),
             'external_id' => $external_id,

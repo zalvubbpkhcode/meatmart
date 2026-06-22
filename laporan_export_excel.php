@@ -1,6 +1,11 @@
 <?php
 include 'config/database.php';
 
+if (empty($_SESSION['is_admin'])) {
+    header('Location: index.php');
+    exit;
+}
+
 $filter = isset($_GET['filter']) ? $_GET['filter'] : 'hari';
 $date   = isset($_GET['date']) ? $_GET['date'] : date('Y-m-d');
 
