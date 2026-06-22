@@ -1,5 +1,6 @@
 <?php
 include 'config/database.php';
+include 'includes/db_helpers.php';
 
 if (!isset($_GET['customer'])) {
     die("Pelanggan tidak ditemukan");
@@ -71,11 +72,11 @@ $details = $detailStmt->get_result();
         </div>
         <div class="col-md-4">
             <h6 class="text-muted mb-1">Total Pembelian</h6>
-            <h4>Rp <?php echo number_format($summary['total_omzet'] ?? 0, 0, ',', '.'); ?></h4>
+            <h4>Rp <?php echo format_rupiah($summary['total_omzet'] ?? 0); ?></h4>
         </div>
         <div class="col-md-4">
             <h6 class="text-muted mb-1">Piutang (Belum Lunas)</h6>
-            <h4>Rp <?php echo number_format($summary['total_hutang'] ?? 0, 0, ',', '.'); ?></h4>
+            <h4>Rp <?php echo format_rupiah($summary['total_hutang'] ?? 0); ?></h4>
         </div>
     </div>
 
@@ -96,14 +97,8 @@ $details = $detailStmt->get_result();
                         <td><?php echo date('d/m/Y H:i', strtotime($row['tanggal'])); ?></td>
                         <td><?php echo $row['no_invoice']; ?></td>
                         <td><?php echo strtoupper($row['tipe_pembayaran']); ?></td>
-                        <td>
-                            <?php if($row['status_lunas'] == 1): ?>
-                                <span class="text-success">LUNAS</span>
-                            <?php else: ?>
-                                <span class="text-danger">HUTANG</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="text-end">Rp <?php echo number_format($row['total_belanja'], 0, ',', '.'); ?></td>
+                        <td><?php echo status_badge($row['status_lunas']); ?></td>
+                        <td class="text-end">Rp <?php echo format_rupiah($row['total_belanja']); ?></td>
                     </tr>
                 <?php endwhile; ?>
             <?php else: ?>
@@ -115,7 +110,7 @@ $details = $detailStmt->get_result();
         <tfoot>
             <tr>
                 <td colspan="4" class="text-end fw-bold">Total Pembelian</td>
-                <td class="text-end fw-bold">Rp <?php echo number_format($summary['total_omzet'] ?? 0, 0, ',', '.'); ?></td>
+                <td class="text-end fw-bold">Rp <?php echo format_rupiah($summary['total_omzet'] ?? 0); ?></td>
             </tr>
         </tfoot>
     </table>

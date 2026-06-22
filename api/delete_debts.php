@@ -1,26 +1,21 @@
 <?php
 include '../config/database.php';
-header('Content-Type: application/json');
+include '../includes/db_helpers.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid method']);
-    exit;
-}
+require_post_method();
 
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 
 if (!isset($data['ids']) || !is_array($data['ids']) || empty($data['ids'])) {
-    echo json_encode(['status' => 'error', 'message' => 'No IDs provided']);
-    exit;
+    json_response(['status' => 'error', 'message' => 'No IDs provided']);
 }
 
 $ids = array_map('intval', $data['ids']);
 $ids = array_filter($ids, function($v) { return $v > 0; });
 
 if (empty($ids)) {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid IDs']);
-    exit;
+    json_response(['status' => 'error', 'message' => 'Invalid IDs']);
 }
 
 $idList = implode(',', $ids);
@@ -29,10 +24,9 @@ $idList = implode(',', $ids);
 $sql = "DELETE FROM transaksi WHERE status_lunas = 0 AND id IN ($idList)";
 
 if ($conn->query($sql) === true) {
-    echo json_encode(['status' => 'success']);
+    json_response(['status' => 'success']);
 } else {
-    echo json_encode(['status' => 'error', 'message' => $conn->error]);
+    json_response(['status' => 'error', 'message' => $conn->error]);
 }
 
-?>
 

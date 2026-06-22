@@ -1,5 +1,6 @@
 <?php
 include 'config/database.php';
+include 'includes/db_helpers.php';
 
 if (!isset($_GET['id'])) {
     die("ID Transaksi tidak ditemukan");
@@ -78,25 +79,25 @@ $details = $stmt_detail->get_result();
             <?php while($item = $details->fetch_assoc()): ?>
             <tr>
                 <td><?php echo $item['nama_produk']; ?></td>
-                <td class="text-end">Rp <?php echo number_format($item['harga_satuan'], 0, ',', '.'); ?></td>
+                <td class="text-end">Rp <?php echo format_rupiah($item['harga_satuan']); ?></td>
                 <td class="text-center"><?php echo $item['qty']; ?></td>
-                <td class="text-end">Rp <?php echo number_format($item['subtotal'], 0, ',', '.'); ?></td>
+                <td class="text-end">Rp <?php echo format_rupiah($item['subtotal']); ?></td>
             </tr>
             <?php endwhile; ?>
         </tbody>
         <tfoot>
             <tr>
                 <td colspan="3" class="text-end fw-bold">Total Tagihan</td>
-                <td class="text-end fw-bold">Rp <?php echo number_format($transaksi['total_belanja'], 0, ',', '.'); ?></td>
+                <td class="text-end fw-bold">Rp <?php echo format_rupiah($transaksi['total_belanja']); ?></td>
             </tr>
             <?php if($transaksi['tipe_pembayaran'] == 'tunai'): ?>
             <tr>
                 <td colspan="3" class="text-end">Bayar</td>
-                <td class="text-end">Rp <?php echo number_format($transaksi['bayar'], 0, ',', '.'); ?></td>
+                <td class="text-end">Rp <?php echo format_rupiah($transaksi['bayar']); ?></td>
             </tr>
             <tr>
                 <td colspan="3" class="text-end">Kembali</td>
-                <td class="text-end">Rp <?php echo number_format($transaksi['kembalian'], 0, ',', '.'); ?></td>
+                <td class="text-end">Rp <?php echo format_rupiah($transaksi['kembalian']); ?></td>
             </tr>
             <?php endif; ?>
         </tfoot>

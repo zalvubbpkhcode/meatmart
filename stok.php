@@ -1,9 +1,6 @@
 <?php
 include 'config/database.php';
-if (empty($_SESSION['is_admin'])) {
-    header('Location: index.php');
-    exit;
-}
+include 'includes/auth_check.php';
 include 'includes/header.php';
 
 $query = "SELECT p.*, k.nama_kategori FROM produk p JOIN kategori k ON p.kategori_id = k.id ORDER BY p.stok ASC";
